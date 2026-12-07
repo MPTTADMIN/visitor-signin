@@ -21,10 +21,34 @@ button{font:inherit;border:0;cursor:pointer;transition:transform .15s,box-shadow
 #loading{text-align:center!important;margin:0!important;background:white;padding:30px;border-radius:16px;box-shadow:0 10px 35px #16305b18;color:#244b87;font-size:17px!important}
 @media(max-width:540px){body{padding:12px;align-items:center}.container{padding:23px 20px;border-radius:18px;max-height:calc(100dvh - 24px)}h2{font-size:26px}.brand{margin-bottom:22px}.menu-choice{padding:15px 13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Seasonal appearance only */
+#christmasDecor,#christmasGreeting{display:none}
+#christmasToggle[hidden]{display:none}
+#christmasToggle{display:block;margin:12px auto 0;padding:8px 12px;border-radius:9px;background:#edf1f6;color:#294360;font-size:12px}
+body.christmas{background:radial-gradient(ellipse at top,#245b48,#102e29 65%,#091e1b);color:#173b30}
+.christmas .container{position:relative;border:2px solid #c9a45c;box-shadow:0 20px 65px #0005;background:#fffdf8}
+.christmas .brand-mark,.christmas h2,.christmas h3{color:#174d38}
+.christmas .brand-icon{background:#e6f0e8;color:#174d38;font-size:0}
+.christmas .brand-icon:after{content:'🎄';font-size:28px}
+.christmas .menu-choice.primary,.christmas .signin,.christmas .close-btn{background:#176044;color:white;box-shadow:0 6px 15px #174d3828}
+.christmas .menu-choice.primary:hover,.christmas .signin:hover:not(:disabled){background:#104a34}
+.christmas .menu-choice.secondary{background:#a52b36;color:white;border-color:#a52b36}
+.christmas .menu-choice.secondary .choice-icon{background:#ffffff24}
+.christmas #christmasGreeting{display:block;background:#f7efdc;border:1px solid #e4c88d;border-radius:12px;padding:12px;margin:0 0 18px;color:#63491b;text-align:center;font-size:14px;font-weight:700}
+.christmas #christmasDecor{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.christmas #loading,.christmas .container{position:relative;z-index:1}
+.christmas-lights{display:flex;justify-content:space-around;position:absolute;top:0;left:0;right:0;border-top:3px solid #60735a}
+.christmas-lights i{width:12px;height:20px;border-radius:45%;background:var(--bulb);box-shadow:0 0 15px var(--bulb);animation:twinkle 2.8s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+.snowflake{position:absolute;top:-25px;left:var(--left);color:#fff;opacity:.65;font-size:var(--size);animation:snowfall var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes snowfall{to{transform:translate(30px,110vh)}}
+@media(prefers-reduced-motion:reduce){.snowflake{display:none}.christmas-lights i{animation:none!important}}
 </style>
 </head>
 
-<body>
+<body class="christmas">
+<div id="christmasDecor" aria-hidden="true"><div class="christmas-lights"></div></div>
 
 <div id="loading" style="margin-top:120px;font-size:20px;">
 Checking location...
@@ -34,6 +58,7 @@ Checking location...
 <div class="brand"><div><img src="logo.png" class="logo" alt="MPTT logo"><div class="brand-mark">MPTT</div><div class="brand-sub">VISITOR MANAGEMENT</div></div><div class="brand-icon" aria-hidden="true">▦</div></div>
 <h2>Welcome to MPTT</h2><p class="intro">Please select an option below to register your arrival or departure.</p>
 <div id="mainMenu">
+<div id="christmasGreeting">🎄 Merry Christmas from everyone at MPTT! 🎄</div>
 <button class="menu-choice primary" onclick="showSignInForm()"><span class="choice-icon" aria-hidden="true">↪</span><span class="choice-copy"><span class="choice-title">Visitor Sign In</span><span class="choice-sub">Register your arrival</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
 <button class="menu-choice secondary" onclick="showSignOutForm()"><span class="choice-icon" aria-hidden="true">↩</span><span class="choice-copy"><span class="choice-title">Visitor Sign Out</span><span class="choice-sub">Record your departure</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>
 </div>
@@ -61,7 +86,7 @@ Checking location...
 </div>
 <p class="success" id="message" role="status" aria-live="polite"></p>
 <button id="tabletSetupBtn" onclick="setupTablet()" style="display:none;">Set This Device As Tablet</button>
-<div class="footer">Secure visitor registration · MPTT</div>
+<div class="footer">Secure visitor registration · MPTT<button type="button" id="christmasToggle" hidden>Christmas theme</button></div>
 </div>
 
 <div id="popupModal" class="modal">
@@ -250,7 +275,7 @@ buttonsLocked=false;
 function showMessage(text){
 
 const msg=document.getElementById("message");
-msg.innerText=text;
+msg.innerText=text+(document.body.classList.contains("christmas")&&text.toLowerCase().includes("signed out successfully!")?" Have a wonderful Christmas!":"");
 
 setTimeout(function(){
 msg.innerText="";
@@ -585,6 +610,45 @@ if(event.target==modal) modal.style.display="none";
 
 window.onload=checkGeofence;
 
+
+/* Christmas theme: independent of visitor registration and location checks. */
+(function(){
+ const key='MPTT_CHRISTMAS_THEME_V2';
+ const toggle=document.getElementById('christmasToggle');
+ const decor=document.getElementById('christmasDecor');
+ const lights=decor.querySelector('.christmas-lights');
+ const colours=['#ff5964','#ffdc73','#65e6a4','#77baff'];
+ for(let i=0;i<24;i++){
+  const bulb=document.createElement('i');
+  bulb.style.setProperty('--bulb',colours[i%4]);
+  bulb.style.setProperty('--delay',`${-(i%7)*.38}s`);
+  lights.appendChild(bulb);
+ }
+ for(let i=0;i<28;i++){
+  const flake=document.createElement('span');
+  flake.className='snowflake';flake.textContent='❄';
+  flake.style.setProperty('--left',`${(i*37)%100}%`);
+  flake.style.setProperty('--size',`${9+i%12}px`);
+  flake.style.setProperty('--duration',`${12+i%10}s`);
+  flake.style.setProperty('--delay',`${-i*.83}s`);
+  decor.appendChild(flake);
+ }
+ let preference=true;
+ 
+ function inSeason(){const now=new Date();return now.getMonth()===11||(now.getMonth()===0&&now.getDate()===1);}
+ function apply(){
+  const seasonal=inSeason();
+  const enabled=seasonal&&preference;
+  document.body.classList.toggle('christmas',enabled);
+  toggle.hidden=!seasonal;
+  toggle.textContent='Christmas theme: '+(enabled?'ON':'OFF');
+  toggle.setAttribute('aria-pressed',String(enabled));
+  document.getElementById('classroomMessage').textContent=enabled?'Merry Christmas from MPTT! Please head to your classroom.':'Welcome to MPTT. Please head to your classroom.';
+ }
+ toggle.addEventListener('click',function(){preference=!preference;apply();});
+ apply();
+ setInterval(apply,60000);
+})();
 </script>
 
 </body>
